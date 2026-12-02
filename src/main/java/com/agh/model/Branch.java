@@ -3,21 +3,31 @@ package com.agh.model;
 import com.agh.model.exception.BranchFullException;
 import com.agh.model.exception.DuplicateLaptopException;
 import com.agh.model.exception.LaptopNotFoundException;
+import jakarta.persistence.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+@Entity
+@Table(name = "branch")
 public class Branch {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int branchId;
+    @OneToMany(mappedBy = "branch", cascade = CascadeType.ALL, orphanRemoval = true)
+    public List<Laptop> laptopList = new ArrayList<>();
+
     public String branchName;
-    public List<Laptop> laptopList;
     public int maxCapacity;
 
     public Branch(String branchName, int maxCapacity){
         this.branchName = branchName;
         this.maxCapacity = maxCapacity;
-        this.laptopList = new ArrayList<>();
+    }
+
+    public Branch() {
     }
 
     public void addLaptop(Laptop laptop) throws BranchFullException, DuplicateLaptopException {
@@ -30,6 +40,7 @@ public class Branch {
         }
 
         laptopList.add(laptop);
+        laptop.setBranch(this);
     }
     public void removeLaptop(Laptop laptop) {
         laptopList.remove(laptop);

@@ -1,9 +1,21 @@
 package com.agh.model;
 
 
+import jakarta.persistence.*;
+
 import java.util.Comparator;
 
+@Entity
+@Table(name = "laptop")
 public class Laptop implements Comparable<Laptop>{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int laptopId;
+    @ManyToOne
+    @JoinColumn(name = "branch_id")
+    private Branch branch;
+
+    @Enumerated(EnumType.STRING)
     public LaptopCondition laptopCondition;
     public String model;
     public String brand;
@@ -30,6 +42,9 @@ public class Laptop implements Comparable<Laptop>{
         this.batteryHealth = batteryHealth;
         this.serialNumber = serialNumber;
 
+    }
+
+    public Laptop() {
     }
 
     public void print() {
@@ -74,4 +89,7 @@ public class Laptop implements Comparable<Laptop>{
         return this.model.compareTo(model);
     }
 
+    public void setBranch(Branch branch){
+        this.branch = branch;
+    }
 }

@@ -1,5 +1,6 @@
 package com.agh.model;
 
+import com.agh.dao.BranchDao;
 import com.agh.model.exception.BranchFullException;
 import com.agh.model.exception.LaptopNotFoundException;
 
@@ -9,13 +10,28 @@ import java.util.List;
 import java.util.Map;
 
 public class StoreManager {
+    private final BranchDao branchDao;
     public Map<String, Branch> branches = new HashMap<>();
 
+    public StoreManager(BranchDao branchDao) {
+        this.branchDao = branchDao;
+        List<Branch> branchList = branchDao.findAll();
+        for (Branch branch : branchList){
+            branches.put(branch.branchName, branch);
+        }
+    }
+
     public void addBranch(String name, int capacity){
-        branches.put(name, new Branch(name, capacity));
+        Branch branch = new Branch(name, capacity);
+        branches.put(name, branch);
+        branchDao.save(branch);
     }
     public void removeBranch(String name){
+        Branch branch = branches.get(name);
+        if(branch == null)
+            return;
         branches.remove(name);
+        branchDao.delete(branch);
     }
     List<Branch> findEmpty(){
         List<Branch> emptyBranches = new ArrayList<>();
@@ -35,6 +51,8 @@ public class StoreManager {
             throws BranchFullException, LaptopNotFoundException {
         Branch from = branches.get(fromBranch);
         Branch to = branches.get(toBranch);
+        if(from == null || to == null)
+            return;
         boolean found = false;
 
         if(to.laptopList.size() >= to.maxCapacity)
@@ -48,7 +66,10 @@ public class StoreManager {
         if(!found)
             throw new LaptopNotFoundException("Laptop not found in the source branch");
 
-        to.laptopList.add(laptop);
         from.laptopList.remove(laptop);
+        to.laptopList.add(laptop);
+        laptop.setBranch(to);
+        branchDao.update(from);
+        branchDao.update(to);
     }
 }
