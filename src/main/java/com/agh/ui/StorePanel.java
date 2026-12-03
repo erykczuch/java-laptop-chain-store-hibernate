@@ -77,14 +77,14 @@ public class StorePanel extends JPanel {
             int laptopRow = laptopTable.getSelectedRow();
             int branchRow = branchTable.getSelectedRow();
             if (laptopRow < 0 || branchRow < 0) return;
-            facade.reserveLaptop(laptopModel.getRow(laptopRow));
+            facade.reserveLaptop(branchModel.getRow(branchRow), laptopModel.getRow(laptopRow));
             showFilteredLaptops();
         });
         cancelReservationButton.addActionListener(e -> {
             int laptopRow = laptopTable.getSelectedRow();
             int branchRow = branchTable.getSelectedRow();
             if (laptopRow < 0 || branchRow < 0) return;
-            facade.cancelReservation(laptopModel.getRow(laptopRow));
+            facade.cancelReservation(branchModel.getRow(branchRow), laptopModel.getRow(laptopRow));
             showFilteredLaptops();
         });
         sortBranchesByLoadButton.addActionListener(e -> sortBranches());
@@ -172,20 +172,20 @@ public class StorePanel extends JPanel {
                     Integer.parseInt(serial.getText())
             );
             try {
-                facade.addLaptop(branchModel.getRow(row), laptop);
-                laptopModel.setRows(facade.laptops(branchModel.getRow(row)));
+                Branch branch = branchModel.getRow(row);
+                facade.addLaptop(branch, laptop);
+                refreshBranchAndLaptops(branch.branchName);
             } catch (BranchFullException | DuplicateLaptopException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
-            laptopModel.setRows(facade.laptops(branchModel.getRow(row)));
         });
         removeLaptopButton.addActionListener(e -> {
             int laptopRow = laptopTable.getSelectedRow();
             int branchRow = branchTable.getSelectedRow();
             if (laptopRow < 0 || branchRow < 0) return;
-            facade.removeLaptop(branchModel.getRow(branchRow), laptopModel.getRow(laptopRow));
-            loadTable(branchModel);
-            laptopModel.setRows(facade.laptops(branchModel.getRow(branchRow)));
+            Branch branch = branchModel.getRow(branchRow);
+            facade.removeLaptop(branch, laptopModel.getRow(laptopRow));
+            refreshBranchAndLaptops(branch.branchName);
         });
         sortBranchesByLoadButton.addActionListener(e -> sortBranches());
         changePriceButton.addActionListener(e -> {
@@ -195,12 +195,12 @@ public class StorePanel extends JPanel {
             String price = JOptionPane.showInputDialog(this, "Change price");
             if (price == null) return;
             try {
-                facade.changePrice(laptopModel.getRow(laptopRow), Double.parseDouble(price));
-                laptopModel.setRows(facade.laptops(branchModel.getRow(branchRow)));
+                Branch branch = branchModel.getRow(branchRow);
+                facade.changePrice(branch, laptopModel.getRow(laptopRow), Double.parseDouble(price));
+                refreshBranchAndLaptops(branch.branchName);
             } catch (InvalidPriceException ex) {
                 JOptionPane.showMessageDialog(this, ex.getMessage());
             }
-            laptopModel.setRows(facade.laptops(branchModel.getRow(branchRow)));
         });
         changeConditionButton.addActionListener(e -> {
             int laptopRow = laptopTable.getSelectedRow();
@@ -214,9 +214,10 @@ public class StorePanel extends JPanel {
                     this, form, "Change condition", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
             if (result != JOptionPane.OK_OPTION) return;
 
-            facade.changeCondition(branchModel.getRow(branchRow), laptopModel.getRow(laptopRow),
+            Branch branch = branchModel.getRow(branchRow);
+            facade.changeCondition(branch, laptopModel.getRow(laptopRow),
                     condition.getItemAt(condition.getSelectedIndex()));
-            laptopModel.setRows(facade.laptops(branchModel.getRow(branchRow)));
+            refreshBranchAndLaptops(branch.branchName);
         });
 
         JPanel left = buttonColumn(addBranchButton, removeBranchButton);
@@ -294,6 +295,18 @@ public class StorePanel extends JPanel {
 
     void loadTable(TableModel model) {
         model.setRows(new ArrayList<>(facade.branches().values()));
+    }
+
+    void refreshBranchAndLaptops(String branchName) {
+        loadTable(branchModel);
+        for (int i = 0; i < branchModel.getRowCount(); i++) {
+            if (branchModel.getRow(i).branchName.equals(branchName)) {
+                branchTable.setRowSelectionInterval(i, i);
+                laptopModel.setRows(facade.laptops(branchModel.getRow(i)));
+                return;
+            }
+        }
+        laptopModel.setRows(List.of());
     }
 
     void showFilteredLaptops() {

@@ -19,6 +19,7 @@ public class Laptop implements Comparable<Laptop>{
     public LaptopCondition laptopCondition;
     public String model;
     public String brand;
+    @Column(name = "production_year")
     public int year;
     public double price;
     public int ramGB;

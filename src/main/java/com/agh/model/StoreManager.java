@@ -2,6 +2,8 @@ package com.agh.model;
 
 import com.agh.dao.BranchDao;
 import com.agh.model.exception.BranchFullException;
+import com.agh.model.exception.DuplicateLaptopException;
+import com.agh.model.exception.InvalidPriceException;
 import com.agh.model.exception.LaptopNotFoundException;
 
 import java.util.ArrayList;
@@ -71,5 +73,91 @@ public class StoreManager {
         laptop.setBranch(to);
         branchDao.update(from);
         branchDao.update(to);
+    }
+
+    public void addLaptop(Branch branch, Laptop laptop)
+            throws BranchFullException, DuplicateLaptopException {
+        Branch current = branches.get(branch.branchName);
+        current.addLaptop(laptop);
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    public void removeLaptop(Branch branch, Laptop laptop) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        current.removeLaptop(target);
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    public void sellLaptop(Branch branch, Laptop laptop) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        current.sellLaptop(target);
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+    public void changeCondition(Branch branch, Laptop laptop, LaptopCondition condition) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        current.changeCondition(target, condition);
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+    public void changeYear(Branch branch, Laptop laptop, int year) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        current.changeYear(target, year);
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    public void changePrice(Branch branch, Laptop laptop, double price) throws InvalidPriceException {
+        if (price < 0)
+            throw new InvalidPriceException("Price cannot be negative");
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        target.price = price;
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    public void reserveLaptop(Branch branch, Laptop laptop) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        target.reserved = true;
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    public void cancelReservation(Branch branch, Laptop laptop) {
+        Branch current = branches.get(branch.branchName);
+        Laptop target = findLaptop(current, laptop);
+        if (target == null)
+            return;
+        target.reserved = false;
+        Branch updated = branchDao.update(current);
+        branches.put(updated.branchName, updated);
+    }
+
+    private Laptop findLaptop(Branch branch, Laptop laptop) {
+        for (Laptop candidate : branch.laptopList) {
+            if (candidate.serialNumber == laptop.serialNumber)
+                return candidate;
+        }
+        return null;
     }
 }

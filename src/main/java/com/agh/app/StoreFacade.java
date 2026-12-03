@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 public class StoreFacade {
-    StoreManager store = new StoreManager();
+    StoreManager store;
 
     public StoreFacade(StoreManager store){
         this.store = store;
@@ -31,18 +31,16 @@ public class StoreFacade {
         store.removeBranch(branch);
     }
     public void addLaptop(Branch branch, Laptop laptop) throws BranchFullException, DuplicateLaptopException {
-        branch.addLaptop(laptop);
+        store.addLaptop(branch, laptop);
     }
     public void removeLaptop(Branch branch, Laptop laptop){
-        branch.removeLaptop(laptop);
+        store.removeLaptop(branch, laptop);
     }
     public void changeCondition(Branch branch, Laptop laptop, LaptopCondition condition){
-        branch.changeCondition(laptop, condition);
+        store.changeCondition(branch, laptop, condition);
     }
-    public void changePrice(Laptop laptop, double price) throws InvalidPriceException {
-        if (price < 0)
-            throw new InvalidPriceException("Price cannot be negative");
-        laptop.price = price;
+    public void changePrice(Branch branch, Laptop laptop, double price) throws InvalidPriceException {
+        store.changePrice(branch, laptop, price);
     }
     public List<Branch> sortBranchesByLoad(boolean descending){
         List<Branch> sortedBranches = new ArrayList<>(store.branches.values());;
@@ -84,10 +82,10 @@ public class StoreFacade {
         }
         return filteredLaptops;
     }
-    public void reserveLaptop(Laptop laptop){
-        laptop.reserved = true;
+    public void reserveLaptop(Branch branch, Laptop laptop){
+        store.reserveLaptop(branch, laptop);
     }
-    public void cancelReservation(Laptop laptop){
-        laptop.reserved = false;
+    public void cancelReservation(Branch branch, Laptop laptop){
+        store.cancelReservation(branch, laptop);
     }
 }

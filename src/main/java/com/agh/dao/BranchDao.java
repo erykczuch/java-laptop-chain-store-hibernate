@@ -30,23 +30,37 @@ public class BranchDao {
 
     public List<Branch> findAll(){
         try(Session session = sessionFactory.openSession()){
-            return session.createQuery("FROM Branch", Branch.class).list();
+            return session.createQuery(
+                    "SELECT DISTINCT b FROM Branch b LEFT JOIN FETCH b.laptopList",
+                    Branch.class
+            ).list();
         }
     }
 
     public void delete(Branch branch){
         try(Session session = sessionFactory.openSession()){
             Transaction transaction = session.beginTransaction();
-            session.remove(branch);
+            Branch managed = session.createQuery(
+                            "SELECT DISTINCT b FROM Branch b LEFT JOIN FETCH b.laptopList WHERE b.branchId = :id",
+                            Branch.class)
+                    .setParameter("id", branch.getBranchId())
+                    .uniqueResult();
+            if (managed != null)
+                session.remove(managed);
             transaction.commit();
         }
     }
 
-    public void update(Branch branch){
+    public Branch update(Branch branch){
         try(Session session = sessionFactory.openSession()){
             Transaction transaction = session.beginTransaction();
-            session.merge(branch);
+            Branch merged = session.merge(branch);
             transaction.commit();
+            return session.createQuery(
+                            "SELECT DISTINCT b FROM Branch b LEFT JOIN FETCH b.laptopList WHERE b.branchId = :id",
+                            Branch.class)
+                    .setParameter("id", merged.getBranchId())
+                    .uniqueResult();
         }
     }
 

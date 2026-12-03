@@ -106,4 +106,7 @@ public class Branch {
             totalPrice += l.price;
         return totalPrice;
     }
+    public int getBranchId(){
+        return this.branchId;
+    }
 }
